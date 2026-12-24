@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPS-TOPIK Mock Exam (20 Questions)</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #ffffff;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .timer {
+            background: #fef2f2;
+            color: var(--danger);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 14px;
+        }
+        .q-img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: block;
+            margin: 12px 0;
+            object-fit: contain;
+            background: #f8fafc;
+        }
+        .passage {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin: 10px 0 14px;
+            line-height: 1.65;
+            font-size: 15px;
+        }
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .option-btn:hover { border-color: var(--primary); background: #f8fafc; }
+        .option-btn.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            font-weight: 700;
+        }
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-ghost { background: #f1f5f9; color: var(--ink); }
+        .q-dots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 18px;
+        }
+        .dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .dot.answered { background: #dbeafe; border-color: var(--primary); color: var(--primary-dark); }
+        .dot.current { outline: 2px solid var(--ink); }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .stat-label { font-size: 12px; color: var(--muted); }
+        .stat-value { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="exam-ui">
+        <div class="topbar">
+            <span class="badge" id="q-counter">မေးခွန်း 1 / 20</span>
+            <span class="timer" id="timer-display">25:00</span>
+        </div>
+        <div id="question-box"></div>
+        <div class="nav-row">
+            <button class="btn btn-ghost" id="prev-btn" onclick="prevQuestion()">ရှေ့သို့</button>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">နောက်သို့</button>
+                <button class="btn btn-success" onclick="finishExam()">စာမေးပွဲ တင်သွင်းမည်</button>
+            </div>
+        </div>
+        <div class="q-dots" id="q-dots"></div>
+    </div>
+
+    <div id="result-screen" style="display:none;">
+        <h2 style="margin-top:0;">စာမေးပွဲ ရလဒ်</h2>
+        <div class="result-grid">
+            <div class="stat-box"><div class="stat-label">စုစုပေါင်းရမှတ်</div><div class="stat-value"><span id="res-score">0</span> / 100</div></div>
+            <div class="stat-box"><div class="stat-label">မှန်ကန်မှု</div><div class="stat-value" id="res-acc">0 / 20</div></div>
+            <div class="stat-box"><div class="stat-label">အသုံးပြုခဲ့သော အချိန်</div><div class="stat-value" id="res-time">00m 00s</div></div>
+            <div class="stat-box"><div class="stat-label">ဖြေဆိုသူ</div><div class="stat-value" id="res-name">-</div></div>
+        </div>
+        <p style="font-size:13px; color:var(--muted);">
+            Passport: <strong id="res-passport">-</strong> | Sector: <strong id="res-sector">-</strong>
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="showReview()">အဖြေများ ပြန်စစ်မည်</button>
+            <button class="btn btn-ghost" onclick="location.reload()">ပြန်ဖြေမည်</button>
+        </div>
+    </div>
+
+    <div id="review-screen" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="margin:0;">အဖြေမှန် / အဖြေမှား ပြန်စစ်ခြင်း</h2>
+            <button class="btn btn-ghost" onclick="closeReview()">ရလဒ်သို့ ပြန်သွားမည်</button>
+        </div>
+        <div id="review-content"></div>
+    </div>
+</div>
+<script>
+    const studentName = window.studentName || "Guest Student";
+    const studentPassport = window.studentPassport || "N/A";
+    const studentSector = window.studentSector || "Manufacturing";
+
+    const allQuestions = [
+        { q: "[1] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", img: "https://i.imgur.com/10nInZq.jpeg", a: ["연필입니다.", "볼펜입니다.", "지우개입니다.", "자와 콤퍼스입니다."], c: 0 },
+        { q: "[2] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", img: "https://i.imgur.com/atkthqD.jpeg", a: ["냉장고입니다.", "세탁기입니다.", "전자레인지입니다.", "식기세척기입니다."], c: 1 },
+        { q: "[3] 다음 그림을 보고 맞는 단어나 문장을 고르십시오.", img: "https://i.imgur.com/sEZHl44.jpeg", a: ["낫입니다.", "삽입니다.", "모종삽입니다.", "괭이입니다."], c: 1 },
+        { q: "[4] 다음 그림을 보고 맞는 문장을 고르십시오.", img: "https://i.imgur.com/XqfwV2h.jpeg", a: ["부산까지 이십분 걸립니다.", "대구까지 삼십분 걸립니다.", "부산에서 대구까지 한 시간 반 걸립니다.", "서울에서 부산까지 하루 종일 걸립니다."], c: 2 },
+        { q: "[5] 다음 중 밑줄 친 부분이 맞는 것은 무엇입니까?", a: ["바쁠 텐데 빨리 도와주세요.", "피곤할 텐데 조금 쉬세요.", "배가 고팔 텐데 물을 마셔요.", "머리가 아픈 텐데 운동을 해요."], c: 1 },
+        { q: "[6] 다음 단어와 관계있는 것은 무엇입니까? (콤바인)", a: ["밥을 짓는 가전제품이에요.", "벼를 베고 탈곡하는 농기계예요.", "옷을 깨끗이 세탁하는 기계예요.", "나무와 풀을 자르는 도구예요."], c: 1 },
+        { q: "[7] 다음 글을 읽고 관계 있는 그림을 고르십시오.", passage: "철판이나 금속 파이프를 강한 열로 녹여서 단단히 붙이는 작업을 하는 업종입니다. 작업 시 반드시 보안면과 보호 장갑을 착용해야 합니다.", img: "https://i.imgur.com/oYaUWdJ.jpeg", a: ["그림 ①", "그림 ②", "그림 ③", "그림 ④"], c: 2 },
+        { q: "[8] 휴게 시간이 시작하는 시간은 언제입니까?", img: "https://i.imgur.com/7zAZ4Jn.jpeg", a: ["오전 9시부터 시작합니다.", "정오 12시부터 시작합니다.", "오후 1시부터 시작합니다.", "저녁 6시부터 시작합니다."], c: 1 },
+        { q: "[9] 다음 안내문을 보고 설명으로 알맞은 것을 고르십시오.", img: "https://i.imgur.com/lkzJSk8.jpeg", a: ["대전에서 수원까지 30분 걸립니다.", "대전에서 천안까지 40분 걸립니다.", "천안에서 수원까지 50분 걸립니다.", "대전에서 수원까지 40분 걸립니다."], c: 1 },
+        { q: "[10] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.", passage: "저는 한국에 온 지 얼마 안 되어서 아직 회사가 낯설고 힘듭니다. 그래도 친절한 동료들 덕분에 ____에서 열심히 물건을 나르는 일을 배우고 있습니다.", a: ["상자", "창고", "화물차", "사무실"], c: 1 },
+        { q: "[11] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.", passage: "이번에 새로 아파트로 이사했습니다. 이번 주 주말에 고마운 회사 동료들을 집으로 초대해서 ____을/를 하려고 합니다.", a: ["결혼", "돌잔치", "집들이", "환갑"], c: 2 },
+        { q: "[12] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.", passage: "한국 회사에서는 상하 관계나 예절이 중요해서 처음에는 적응하느라 조금 ____ 했습니다.", a: ["시원", "당황", "기뻤", "편안"], c: 1 },
+        { q: "[13] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.", passage: "가: 여보세요? 거기 인사동 한국 식당이지요? 완니 씨 좀 ____.<br>나: 네, 잠시만 기다려 주세요. 바로 바꿔 드릴게요.", a: ["바꿔 주세요", "받아 주세요", "알려 주세요", "들어 주세요"], c: 0 },
+        { q: "[14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.", passage: "공장에는 위험한 기계가 많습니다. 기계를 다룰 때 주의하지 않으면 손가락이 ____ 큰 부상을 입을 수 있습니다.", a: ["다치거나", "찔리면", "잘리거나", "부러지니"], c: 2 },
+        { q: "[15] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.", passage: "어제 작업장에 설치된 대형 기계가 ____ 오늘 하루 종일 생산 라인이 완전히 멈췄습니다.", a: ["고장이 나는 바람에", "고장이 나기 위해", "수리를 하려고", "점검하는 중이라서"], c: 0 },
+        { q: "[16] 다음 설명에 알맞은 어휘를 고르십시오.", passage: "버스나 지하철 교통수단 안에서 몸이 불편한 장애인, 임산부, 그리고 연세가 많은 노약자분들을 위해 비워두는 지정된 좌석입니다.", a: ["일반석", "지정석", "자유석", "노약자석"], c: 3 },
+        { q: "[17] 다음 설명에 알맞은 어휘를 고르십시오.", passage: "먼 길을 떠나는 가족이나 친구를 공항이나 터미널까지 배웅하여 따뜻하게 잘 가라고 보내주는 행위를 뜻합니다.", a: ["환영하다", "환송하다", "축하하다", "마중가다"], c: 1 },
+        { q: "[18] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.", passage: "소금은 요리할 때 기본 재료로 쓰이지만 생활 속에서도 유용합니다. 과일이나 채소를 씻을 때 소금물에 담갔다 헹구면 더 깨끗해집니다. 또한 생선이나 고기를 보관할 때 소금을 뿌려두면 쉽게 상하지 않습니다. 설거지할 때 기름기가 묻은 그릇에 소금을 조금 넣고 닦으면 기름때가 잘 지워집니다.", a: ["소금을 맛있게 만드는 방법", "생활 속에서 소금을 활용하는 방법", "채소와 과일을 오래 보관하는 요령", "기름진 음식을 건강하게 먹는 법"], c: 1 },
+        { q: "[19] 다음 글을 읽고 내용과 같은 것을 고르십시오.", img: "https://i.imgur.com/Xr24gQ8.jpeg", a: ["직원은 회식 날짜를 다음 주로 미루자고 합니다.", "직원은 개인적인 선약 때문에 회식에 갈 수 없습니다.", "팀장은 회식 장소를 다른 식당으로 바꾸려고 합니다.", "직원은 토요일 아침 일찍 출근하겠다고 말합니다."], c: 1 },
+        { q: "[20] 다음 글을 읽고 내용과 같은 것을 고르십시오.", passage: "저는 가구 공장에서 일한 지 반년이 되었습니다. 평일에는 아침부터 저녁까지 열심히 일하고, 주말이나 공휴일에는 쉽니다. 요즘에는 주로 원목 의자 표면에 페인트를 칠하는 작업을 합니다. 페인트 냄새와 유해 물질을 막기 위해 작업할 때는 항상 환풍기를 켜서 환기를 시킵니다.", a: ["이 사람은 주말마다 공장에 나와서 특근을 합니다.", "이 사람은 페인트 작업을 할 때 반드시 환기를 시킵니다.", "이 사람은 환풍기를 직접 수리하는 기술자입니다.", "이 사람은 가구 공장에서 일한 지 일주일 되었습니다."], c: 1 }
+    ];
+
+    let currentIdx = 0;
+    let userAns = new Array(allQuestions.length).fill(null);
+    const initialSeconds = 25 * 60;
+    let totalSeconds = initialSeconds;
+
+    const timerInterval = setInterval(() => {
+        totalSeconds = Math.max(0, totalSeconds - 1);
+        const m = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+        const s = (totalSeconds % 60).toString().padStart(2, "0");
+        document.getElementById("timer-display").textContent = `${m}:${s}`;
+        if (totalSeconds === 0) finishExam();
+    }, 1000);
+    function renderQuestion() {
+        const item = allQuestions[currentIdx];
+        const box = document.getElementById("question-box");
+        document.getElementById("q-counter").textContent = `မေးခွန်း ${currentIdx + 1} / ${allQuestions.length}`;
+
+        const imgHTML = item.img
+            ? `<img class="q-img" src="${item.img}" alt="Question ${currentIdx + 1}" loading="lazy">`
+            : "";
+        const passageHTML = item.passage
+            ? `<div class="passage">${item.passage}</div>`
+            : "";
+
+        const optsHTML = item.a.map((opt, idx) => {
+            const activeClass = userAns[currentIdx] === idx ? "active" : "";
+            return `<button class="option-btn ${activeClass}" onclick="selectAnswer(${idx})">${idx + 1}. ${opt}</button>`;
+        }).join("");
+
+        box.innerHTML = `
+            <h3 style="margin:0 0 8px;">${item.q}</h3>
+            ${passageHTML}
+            ${imgHTML}
+            <div>${optsHTML}</div>
+        `;
+
+        document.getElementById("prev-btn").disabled = currentIdx === 0;
+        document.getElementById("next-btn").disabled = currentIdx === allQuestions.length - 1;
+        renderDots();
+    }
+
+    function selectAnswer(optIdx) {
+        userAns[currentIdx] = optIdx;
+        renderQuestion();
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+    }
+
+    function nextQuestion() {
+        if (currentIdx < allQuestions.length - 1) { currentIdx++; renderQuestion(); }
+    }
+
+    function goToQuestion(idx) {
+        currentIdx = idx;
+        renderQuestion();
+    }
+
+    function renderDots() {
+        const dots = document.getElementById("q-dots");
+        dots.innerHTML = allQuestions.map((_, i) => {
+            const cls = [
+                "dot",
+                userAns[i] !== null ? "answered" : "",
+                i === currentIdx ? "current" : ""
+            ].join(" ").trim();
+            return `<button class="${cls}" onclick="goToQuestion(${i})">${i + 1}</button>`;
+        }).join("");
+    }
+
+    function finishExam() {
+        let answeredCount = userAns.filter(ans => ans !== null).length;
+        if (answeredCount < allQuestions.length) {
+            if (!confirm("မဖြေရသေးသော မေးခွန်းများ ကျန်ရှိနေပါသည်။ တင်သွင်းရန် သေချာပါသလား?")) return;
+        }
+
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        allQuestions.forEach((item, i) => {
+            if (userAns[i] === item.c) correctCount++;
+        });
+
+        const pointsPerQ = 100 / allQuestions.length; // ၂၀ ပုဒ်ဖြစ်၍ တစ်ပုဒ် ၅ မှတ်
+        const finalScore = correctCount * pointsPerQ;
+
+        const timeUsedSec = initialSeconds - totalSeconds;
+        const usedMins = Math.floor(timeUsedSec / 60);
+        const usedSecs = timeUsedSec % 60;
+        const timeStr = `${usedMins.toString().padStart(2, "0")}m ${usedSecs.toString().padStart(2, "0")}s`;
+
+        document.getElementById("exam-ui").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+
+        document.getElementById("res-score").textContent = finalScore;
+        document.getElementById("res-name").textContent = studentName;
+        document.getElementById("res-passport").textContent = studentPassport;
+        document.getElementById("res-sector").textContent = studentSector;
+        document.getElementById("res-acc").textContent = `${correctCount} / ${allQuestions.length} (${finalScore} မှတ်)`;
+        document.getElementById("res-time").textContent = timeStr;
+    }
+
+    function showReview() {
+        document.getElementById("result-screen").style.display = "none";
+        const reviewContainer = document.getElementById("review-screen");
+        const reviewContent = document.getElementById("review-content");
+        reviewContent.innerHTML = "";
+
+        allQuestions.forEach((item, idx) => {
+            const userPick = userAns[idx];
+            const isCorrect = userPick === item.c;
+            const card = document.createElement("div");
+            card.className = "review-card";
+            card.style.cssText = "background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;";
+
+            const optsHTML = item.a.map((opt, optIdx) => {
+                let optStyle = "padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;border:1px solid #e2e8f0;background:#fff;";
+                let badge = "";
+                if (optIdx === item.c) {
+                    optStyle += "background:#dcfce7;border-color:#22c55e;color:#15803d;font-weight:800;";
+                    badge = `<span style="background:#22c55e;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">အဖြေမှန်</span>`;
+                } else if (optIdx === userPick && !isCorrect) {
+                    optStyle += "background:#fee2e2;border-color:#ef4444;color:#b91c1c;font-weight:800;";
+                    badge = `<span style="background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">သင့်အဖြေ</span>`;
+                }
+                return `<div style="${optStyle}"><span>${optIdx + 1}. ${opt}</span>${badge}</div>`;
+            }).join("");
+
+            card.innerHTML = `
+                <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:8px;">
+                    မေးခွန်း ${idx + 1} (5 မှတ်)။<br>${item.q}
+                </div>
+                <div>${optsHTML}</div>
+            `;
+            reviewContent.appendChild(card);
+        });
+
+        reviewContainer.style.display = "block";
+    }
+
+    function closeReview() {
+        document.getElementById("review-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+    }
+
+    renderQuestion();
+</script>
+</body>
+</html>
